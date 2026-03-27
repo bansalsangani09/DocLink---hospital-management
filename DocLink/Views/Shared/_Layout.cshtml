@@ -1,0 +1,117 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DocLink</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true" />
+</head>
+<body class="text-white bg-[#1D232A]">
+   
+    <div class="navbar bg-base-100 flex justify-between items-center">
+        <div class="flex-1">
+            <a class="text-white text-decoration-none mx-3 text-xl" href="/">DocLink</a>
+        </div>
+        <div class="flex-none">
+            <ul class="menu menu-horizontal px-1">
+                <li><a asp-area="" class="text-decoration-none text-white" asp-controller="Home" asp-action="Index">Home</a></li>
+                <li><a asp-area="" class="text-decoration-none text-white" asp-controller="Home" asp-action="Hospitals">Hospitals</a></li>
+            </ul>
+        </div>
+        <div class="flex-none gap-2">
+            @using Microsoft.AspNetCore.Authentication
+            @inject IAuthenticationService authService
+
+            @{
+                // Check if the user is logged in as a hospital or patient
+                var hospitalAuthResult = await authService.AuthenticateAsync(Context, "HospitalCookies");
+                var patientAuthResult = await authService.AuthenticateAsync(Context, "PatientCookies");
+                var doctorAuthResult = await authService.AuthenticateAsync(Context, "DoctorCookies");
+
+                var hospitalClaim = hospitalAuthResult.Principal?.FindFirst("HospitalId");
+                var patientClaim = patientAuthResult.Principal?.FindFirst("PatientId");
+                var doctorClaim = doctorAuthResult.Principal?.FindFirst("DoctorId");
+
+            bool isAuthenticated = hospitalClaim != null || patientClaim != null || doctorClaim!=null;
+            }
+
+            @if (isAuthenticated)
+            {
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+                    <div class="w-10 rounded-full">
+                        <img alt="User Avatar"
+                             src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" />
+                    </div>
+                </div>
+
+                <ul tabindex="0"
+                    class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow">
+                   
+
+                    @if (hospitalClaim != null)
+                    {
+                            <li><a asp-controller="Hospital" asp-action="Index">Dashboard</a></li>
+                    <li>
+                        <form asp-controller="Hospital" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-link">Logout (Hospital)</button>
+                        </form>
+                    </li>
+                    }
+                    else if (patientClaim != null)
+                    {
+                        <li><a asp-controller="Patient" asp-action="Dashboard">Dashboard</a></li>
+                    <li>
+                        <form asp-controller="Patient" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-link">Logout (Patient)</button>
+                        </form>
+                    </li>
+                    }
+                        else if (doctorClaim != null)
+                        {
+                            <li><a asp-controller="Doctor" asp-action="Dashboard">Dashboard</a></li>
+                            <li>
+                                <form asp-controller="Doctor" asp-action="Logout" method="post">
+                                    <button type="submit" class="btn btn-link">Logout (Doctor)</button>
+                                </form>
+                            </li>
+                        }
+                </ul>
+            </div>
+            }
+            else
+            {
+            <!-- Show login options if not authenticated -->
+            @* <div class="flex gap-2"> *@
+            @*     <a asp-controller="Hospital" asp-action="Login" class="btn btn-primary">Hospital Login</a> *@
+            @*     <a asp-controller="Patient" asp-action="Login" class="btn btn-secondary">Patient Login</a> *@
+            @* </div> *@
+            }
+        </div>
+
+    </div>
+
+   
+    <main class="pb-3 flex flex-col justify-center items-center">
+        @RenderBody() 
+    </main>
+
+    
+    <footer class="footer footer-center bg-base-300 text-base-content p-4">
+        <aside>
+            <p>© 2025 - DocLink</p>
+        </aside>
+    </footer>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
